@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Sampah LestariLoop</title>
+    <style>
+        /* Desain Umum */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f9f4;
+            color: #333;
+        }
+
+        header {
+            background-color: #2e7d32;
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        header h1 { margin: 0; font-size: 24px; padding: 0 60px; }
+        header p { margin: 5px 0 0 0; font-size: 14px; opacity: 0.9; padding: 0 60px; }
+
+        /* Tombol Keluar Ukuran Kecil di Pojok Kanan Atas */
+        .btn-logout {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #d32f2f;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            width: auto;
+            white-space: nowrap;
+        }
+        .btn-logout:hover { background-color: #b71c1c; }
+
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .info-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: #2e7d32;
+            border-bottom: 2px solid #81c784;
+            padding-bottom: 8px;
+            margin-top: 0;
+        }
+
+        /* Form & Input */
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        select, input[type="text"], input[type="password"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #2e7d32;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        button:hover { background-color: #1b5e20; }
+        
+        .btn-link {
+            background: none;
+            color: #2e7d32;
+            border: none;
+            padding: 0;
+            font-size: 14px;
+            text-decoration: underline;
+            cursor: pointer;
+            width: auto;
+            font-weight: normal;
+        }
+        .btn-link:hover { color: #1b5e20; }
+
+        /* Tabel */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #81c784; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+
+        /* Halaman Autentikasi (Login & Register) */
+        .auth-box {
+            max-width: 400px;
+            margin: 80px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .auth-box h2 { text-align: center; border: none; }
+        .akun-pemberitahuan {
+            background-color: #e3f2fd;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #0d47a1;
+            margin-bottom: 15px;
+        }
+
+        /* Navigasi Tampilan */
+        #mainContent, #adminSection, #wargaSection, #registerPage { display: none; }
+        
+        .badge-role {
+            display: inline-block;
+            padding: 5px 10px;
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .badge-admin { background-color: #ffebee; color: #c62828; }
+
+        /* Kotak Notifikasi Hasil */
+        .notif-box { margin-top: 15px; padding: 15px; border-radius: 4px; display: none; }
+        #hasilSimulasi { background-color: #e8f5e9; border-left: 5px solid #2e7d32; }
+        #notifInputAdmin { background-color: #e3f2fd; border-left: 5px solid #1565c0; color: #0d47a1;}
+        #notifTukarWarga { background-color: #fff3e0; border-left: 5px solid #ff9800; color: #e65100;}
+
+        /* Gaya Khusus Tabel Tipe Riwayat */
+        .status-tambah { color: #2e7d32; font-weight: bold; }
+        .status-kurang { color: #d32f2f; font-weight: bold; }
+
+        footer { text-align: center; padding: 20px; font-size: 12px; color: #666; margin-top: 40px; }
+    </style>
+</head>
+<body>
+
+    <div id="loginPage" class="auth-box">
+        <h2>🔒 Login LestariLoop</h2>
+        <div class="akun-pemberitahuan">
+            <strong>Info Akun Default:</strong><br>
+            • Admin: <code>admin</code> | <code>admin123</code><br>
+            • Warga bawaan: <code>warga</code> | <code>warga123</code> (Saldo awal: 1.000 Poin)<br>
+        </div>
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="Masukkan username">
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Masukkan password">
+        </div>
+        <button onclick="prosesLogin()">Masuk</button>
+        <p style="text-align: center; font-size: 14px;">
+            Belum punya akun? <button class="btn-link" onclick="tampilkanHalaman('register')">Daftar Akun Baru</button>
+        </p>
+    </div>
+
+    <div id="registerPage" class="auth-box">
+        <h2>📝 Pendaftaran Warga Baru</h2>
+        <p style="text-align: center; color: #666; font-size: 14px; margin-top: -10px;">Silakan buat akun untuk menabung sampah</p>
+        
+        <div class="form-group">
+            <label for="regNama">Nama Lengkap / No. Rumah</label>
+            <input type="text" id="regNama" placeholder="Contoh: Pak James - Blok A1">
+        </div>
+        <div class="form-group">
+            <label for="regUsername">Buat Username</label>
+            <input type="text" id="regUsername" placeholder="Contoh: James">
+        </div>
+        <div class="form-group">
+            <label for="regPassword">Buat Password</label>
+            <input type="password" id="regPassword" placeholder="Masukkan password unik">
+        </div>
+        <button onclick="prosesRegistrasi()" style="background-color: #81c784;">Daftar Sekarang</button>
+        <p style="text-align: center; font-size: 14px;">
+            Sudah punya akun? <button class="btn-link" onclick="tampilkanHalaman('login')">Kembali ke Login</button>
+        </p>
+    </div>
+
+
+    <div id="mainContent">
+        <header>
+            <h1>🌱 Bank Sampah Digital Warga</h1>
+            <p>Ubah Sampah Anorganikmu Menjadi Kebutuhan Dapur!</p>
+            <button class="btn-logout" onclick="prosesLogout()">🚪 Keluar</button>
+        </header>
+
+        <div class="container">
+            <div id="statusAkses"></div>
+
+            <div id="wargaSection" class="info-section" style="border: 2px solid #2e7d32; background-color: #fbfdfb;">
+                <h2>🛒 Panel Penukaran Sembako Mandiri</h2>
+                <p>Dompet Poin Anda saat ini: <strong style="font-size: 20px; color: #2e7d32;"><span id="displayPoinWarga">0</span> Poin</strong></p>
+                
+                <div class="form-group">
+                    <label for="pilihanSembako">Pilih Sembako yang Ingin Ditukar:</label>
+                    <select id="pilihanSembako">
+                        <option value="50">Shampo (Butuh 50 Poin)</option>
+                        <option value="100">Sabun Batang (Butuh 100 Poin)</option>
+                        <option value="150">Pengharum Lantai (Butuh 150 Poin)</option>
+                        <option value="200">Pasta Gigi (Butuh 200 Poin)</option>
+                        <option value="250">Sabun Cuci Piring (Butuh 250 Poin)</option>
+                        <option value="300">Token Listrik (Butuh 300 Poin)</option>
+                        <option value="300">Detergen 2Kg (Butuh 300 Poin)</option>
+                    </select>
+                </div>
+                <button onclick="tukarPoinWarga()" style="background-color: #e65100;">Tukarkan Poin Sekarang</button>
+                
+                <div id="notifTukarWarga" class="notif-box"></div>
+
+                <hr style="border: 0; border-top: 1px solid #ddd; margin: 25px 0;">
+
+                <h2>Formulir Setor Sampah (Input Poin Otomatis)</h2>
+                <p>Masukkan jenis sampah dan berat yang Anda bawa untuk langsung dikonversikan menjadi poin tabungan Anda.</p>
+                <div class="form-group">
+                    <label for="jenisSampah">Pilih Jenis Sampah:</label>
+                    <select id="jenisSampah">
+                        <option value="25">Sampah Organik (Sisa Makanan, Sayuran/Buah-buahan) (25 Poin/Kg)</option>
+                        <option value="25">Sampah Anorganik (Botol, Kardus/Kertas, Kaleng) (25 Poin/Kg)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="beratSampah">Berat Sampah (Kg):</label>
+                    <input type="number" id="beratSampah" min="0.1" step="0.1" placeholder="Masukkan berat, misal: 3.5">
+                </div>
+                <button onclick="hitungPoin()">Tukarkan Menjadi Poin</button>
+
+                <div id="hasilSimulasi" class="notif-box">
+                    <p><strong>Hasil Transaksi:</strong></p>
+                    <p>Poin yang baru saja diperoleh: <span id="totalPoin" style="font-size: 20px; color: #2e7d32; font-weight: bold;">0</span> Poin.</p>
+                    <p id="rekomendasiHadiah" style="color: #333;"></p>
+                </div>
+            </div>
+
+            <div id="adminSection" class="info-section" style="border: 2px solid #c62828;">
+                <h2 style="color: #c62828; border-bottom-color: #ef5350;">🛠️ Panel Input Admin (Pencatatan Warga)</h2>
+                <p>Gunakan formulir ini untuk langsung memasukkan tabungan sampah yang dibawa oleh warga ke pos lokasi.</p>
+                
+                <div class="form-group">
+                    <label for="namaWarga">Nama / No. Rumah Warga:</label>
+                    <input type="text" id="namaWarga" placeholder="Contoh: Pak Budi - Blok A1">
+                </div>
+                <div class="form-group">
+                    <label for="jenisSampahAdmin">Jenis Sampah:</label>
+                    <select id="jenisSampahAdmin">
+                        <option value="25">Sampah Organik (Sisa Makanan, Sayuran/Buah-buahan) (25 Poin/Kg)</option>
+                        <option value="25">Sampah Anorganik (Botol, Kardus/Kertas, Kaleng) (25 Poin/Kg)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="beratSampahAdmin">Berat Riil (Kg):</label>
+                    <input type="number" id="beratSampahAdmin" min="0.1" step="0.1" placeholder="Contoh: 4.5">
+                </div>
+                <div class="form-group">
+                    <label for="pilihAkunWarga">Pilih Username Warga Terdaftar (Opsional):</label>
+                    <select id="pilihAkunWarga">
+                        <option value="">-- Ketik manual nama di atas atau Pilih Akun Terdaftar di Sini --</option>
+                    </select>
+                </div>
+                <button onclick="simpanDataSampah()" style="background-color: #c62828;">Simpan ke Buku Tabungan Warga</button>
+                
+                <div id="notifInputAdmin" class="notif-box"></div>
+            </div>
+
+            <div class="info-section" style="background-color: #fffde7; border: 1px solid #fbc02d;">
+                <h2>📋 Catatan Aktivitas & Riwayat Transaksi</h2>
+                <p style="font-size: 13px; color: #555;">Daftar aktivitas pengumpulan sampah dan penukaran sembako seluruh warga.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nama Warga</th>
+                            <th>Aktivitas Transaksi</th>
+                            <th>Perubahan Poin</th>
+                            <th>Waktu</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelBodyRiwayat">
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: #999; font-style: italic;">Belum ada riwayat transaksi hari ini.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="info-section">
+                <h2>Daftar Konversi Poin Sampah (per Kg)</h2>
+                <table>
+                    <thead>
+                        <tr><th>Jenis Sampah</th><th>Poin / Kg</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Sampah Organik (Sisa Makanan, Sayuran/Buah-buahan)</td><td>25 Poin</td></tr>
+                        <tr><td>Sampah Anorganik (Botol, Kardus/Kertas, Kaleng)</td><td>25 Poin</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="info-section">
+                <h2>Menu Penukaran</h2>
+                <table>
+                    <thead>
+                        <tr><th>Kebutuhan Rumah</th><th>Poin yang Dibutuhkan</th></tr>
+                    </thead>
+                    <tbody style="text-align: center;">
+                        <tr><td>Shampo</td><td>50 Poin</td></tr>
+                        <tr><td>Sabun Batang</td><td>100 Poin</td></tr>
+                        <tr><td>Pengharum Lantai</td><td>150 Poin</td></tr>
+                        <tr><td>Pasta Gigi</td><td>200 Poin</td></tr>
+                        <tr><td>Sabun Cuci Piring</td><td>250 Poin</td></tr>
+                        <tr><td>Token Listrik</td><td>300 Poin</td></tr>
+                        <tr><td>Detergen 2Kg</td><td>300 Poin</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2026 Bank Sampah Lingkungan Kita. Bersama Mewujudkan Kampung Hijau & Sejahtera.</p>
+        </footer>
+    </div>
+
+    <script>
+        // MEMORI PERMANEN BROWSER (localStorage)
+        let databaseUser = JSON.parse(localStorage.getItem('db_warga')) || [
+            { username: 'admin', password: 'admin123', nama: 'Pengelola Pusat', role: 'admin', poin: 0 },
+            { username: 'warga', password: 'warga123', nama: 'Warga Contoh', role: 'user', poin: 1000 }
+        ];
+
+        let databaseRiwayat = JSON.parse(localStorage.getItem('db_riwayat')) || [];
+
+        let userAktif = null;
+
+        // Menyimpan data ke memori permanen browser
+        function sinkronisasiMemori() {
+            localStorage.setItem('db_warga', JSON.stringify(databaseUser));
+            localStorage.setItem('db_riwayat', JSON.stringify(databaseRiwayat));
+        }
+
+        // Sinkronisasi daftar dropdown warga di panel admin
+        function perbaruiDropdownAdmin() {
+            const selectWarga = document.getElementById('pilihAkunWarga');
+            selectWarga.innerHTML = '<option value="">-- Atau Pilih Akun Warga Terdaftar di Sini --</option>';
+            databaseUser.forEach(user => {
+                if(user.role === 'user') {
+                    const opt = document.createElement('option');
+                    opt.value = user.username;
+                    opt.innerText = `${user.nama} (${user.username})`;
+                    selectWarga.appendChild(opt);
+                }
+            });
+        }
+
+        function tampilkanHalaman(halaman) {
+            if (halaman === 'register') {
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('registerPage').style.display = 'block';
+            } else {
+                document.getElementById('loginPage').style.display = 'block';
+                document.getElementById('registerPage').style.display = 'none';
+            }
+        }
+
+        function prosesRegistrasi() {
+            const namaInput = document.getElementById('regNama').value.trim();
+            const userInput = document.getElementById('regUsername').value.trim().toLowerCase();
+            const passInput = document.getElementById('regPassword').value.trim();
+
+            if (namaInput === "" || userInput === "" || passInput === "") {
+                alert("Semua kolom pendaftaran wajib diisi!");
+                return;
+            }
+
+            const userTerdaftar = databaseUser.find(u => u.username === userInput);
+            if (userTerdaftar) {
+                alert("Username tersebut sudah digunakan. Silakan cari nama lain!");
+                return;
+            }
+
+            databaseUser.push({
+                username: userInput,
+                password: passInput,
+                nama: namaInput,
+                role: 'user',
+                poin: 0
+            });
+
+            sinkronisasiMemori(); // Kunci ke lokal memori
+
+            alert(`Pendaftaran Berhasil!\nAkun atas nama "${namaInput}" siap digunakan. Silakan login.`);
+            
+            document.getElementById('regNama').value = '';
+            document.getElementById('regUsername').value = '';
+            document.getElementById('regPassword').value = '';
+            tampilkanHalaman('login');
+        }
+
+        function prosesLogin() {
+            const userInp = document.getElementById('username').value.trim().toLowerCase();
+            const passInp = document.getElementById('password').value.trim();
+
+            const loginPage = document.getElementById('loginPage');
+            const mainContent = document.getElementById('mainContent');
+            const adminSection = document.getElementById('adminSection');
+            const wargaSection = document.getElementById('wargaSection');
+            const statusAkses = document.getElementById('statusAkses');
+
+            // Selalu muat data terbaru dari memori saat login
+            databaseUser = JSON.parse(localStorage.getItem('db_warga')) || databaseUser;
+            databaseRiwayat = JSON.parse(localStorage.getItem('db_riwayat')) || databaseRiwayat;
+
+            const akunDitemukan = databaseUser.find(akun => akun.username === userInp && akun.password === passInp);
+
+            if (akunDitemukan) {
+                userAktif = akunDitemukan; 
+                loginPage.style.display = 'none';
+                mainContent.style.display = 'block';
+
+                if (akunDitemukan.role === 'admin') {
+                    adminSection.style.display = 'block';
+                    wargaSection.style.display = 'none';
+                    statusAkses.innerHTML = `<span class="badge-role badge-admin">Masuk Sebagai Admin: ${akunDitemukan.nama}</span>`;
+                    perbaruiDropdownAdmin();
+                } else {
+                    adminSection.style.display = 'none';
+                    wargaSection.style.display = 'block';
+                    statusAkses.innerHTML = `<span class="badge-role">Selamat Datang Warga: ${akunDitemukan.nama}</span>`;
+                    document.getElementById('displayPoinWarga').innerText = akunDitemukan.poin;
+                }
+                perbaruiTabelRiwayat();
+            } else {
+                alert('Gagal Masuk! Username atau Password salah, atau akun belum terdaftar.');
+            }
+        }
+
+        function perbaruiTabelRiwayat() {
+            const tbody = document.getElementById('tabelBodyRiwayat');
+            
+            if (databaseRiwayat.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #999; font-style: italic;">Belum ada riwayat transaksi.</td></tr>`;
+                return;
+            }
+
+            let HTMLHasil = "";
+            for (let i = databaseRiwayat.length - 1; i >= 0; i--) {
+                const item = databaseRiwayat[i];
+                const kelasPoin = item.poin.startsWith('+') ? 'status-tambah' : 'status-kurang';
+                
+                HTMLHasil += `<tr>
+                    <td><strong>${item.nama}</strong></td>
+                    <td>${item.aktivitas}</td>
+                    <td class="${kelasPoin}">${item.poin} Poin</td>
+                    <td style="font-size:12px; color:#666;">${item.waktu}</td>
+                </tr>`;
+            }
+            tbody.innerHTML = HTMLHasil;
+        }
+
+        function dapatkanWaktuSekarang() {
+            const sekarang = new Date();
+            const jam = String(sekarang.getHours()).padStart(2, '0');
+            const menit = String(sekarang.getMinutes()).padStart(2, '0');
+            return `${jam}:${menit} WIB`;
+        }
+
+        function hitungPoin() {
+            const selectSampah = document.getElementById('jenisSampah');
+            const teksSampah = selectSampah.options[selectSampah.selectedIndex].text.split('(')[0].trim();
+            const poinPerKg = parseInt(selectSampah.value);
+            const berat = parseFloat(document.getElementById('beratSampah').value);
+            const hasilDiv = document.getElementById('hasilSimulasi');
+            const totalPoinSpan = document.getElementById('totalPoin');
+            const rekomendasiSpan = document.getElementById('rekomendasiHadiah');
+
+            if (isNaN(berat) || berat <= 0) {
+                alert("Silakan masukkan jumlah berat sampah yang valid.");
+                return;
+            }
+
+            const totalPoinDidapat = poinPerKg * berat;
+
+            if (userAktif && userAktif.role === 'user') {
+                userAktif.poin += totalPoinDidapat;
+                
+                // Perbarui juga data di database utama agar sinkron
+                const index = databaseUser.findIndex(u => u.username === userAktif.username);
+                databaseUser[index].poin = userAktif.poin;
+
+                document.getElementById('displayPoinWarga').innerText = userAktif.poin;
+
+                databaseRiwayat.push({
+                    nama: userAktif.nama,
+                    aktivitas: `Setor Sampah Mandiri (${teksSampah} - ${berat} Kg)`,
+                    poin: `+${totalPoinDidapat}`,
+                    waktu: dapatkanWaktuSekarang()
+                });
+
+                sinkronisasiMemori();
+                perbaruiTabelRiwayat();
+
+                totalPoinSpan.innerText = totalPoinDidapat;
+                rekomendasiSpan.innerHTML = `🎉 <strong>Poin Berhasil Disimpan!</strong> Saldo Anda bertambah. Total poin Anda sekarang: <strong>${userAktif.poin} Poin</strong>.`;
+                hasilDiv.style.display = 'block';
+
+                document.getElementById('beratSampah').value = '';
+            } else {
+                alert("Aksi ditolak! Fitur ini hanya untuk Warga.");
+            }
+        }
+
+        function tukarPoinWarga() {
+            const selectSembako = document.getElementById('pilihanSembako');
+            const butuhPoin = parseInt(selectSembako.value);
+            const namaSembako = selectSembako.options[selectSembako.selectedIndex].text.split('(')[0].trim();
+            const notifWarga = document.getElementById('notifTukarWarga');
+
+            if (!userAktif || userAktif.role !== 'user') return;
+
+            if (userAktif.poin < butuhPoin) {
+                alert(`Maaf, Poin Anda tidak cukup untuk menukarkan ${namaSembako}.`);
+                return;
+            }
+
+            userAktif.poin -= butuhPoin;
+            const index = databaseUser.findIndex(u => u.username === userAktif.username);
+            databaseUser[index].poin = userAktif.poin;
+
+            document.getElementById('displayPoinWarga').innerText = userAktif.poin;
+
+            databaseRiwayat.push({
+                nama: userAktif.nama,
+                aktivitas: `Tukar Poin Sembako (${namaSembako})`,
+                poin: `-${butuhPoin}`,
+                waktu: dapatkanWaktuSekarang()
+            });
+
+            sinkronisasiMemori();
+            perbaruiTabelRiwayat();
+
+            notifWarga.innerHTML = `🎉 <strong>Penukaran Sukses!</strong> Berhasil menukarkan dengan <strong>${namaSembako}</strong>.`;
+            notifWarga.style.display = 'block';
+        }
+
+        function simpanDataSampah() {
+            let nama = document.getElementById('namaWarga').value.trim();
+            const akunPilihan = document.getElementById('pilihAkunWarga').value;
+            const selectSampahAdmin = document.getElementById('jenisSampahAdmin');
+            const teksSampahAdmin = selectSampahAdmin.options[selectSampahAdmin.selectedIndex].text.split('(')[0].trim();
+            const poinPerKg = parseInt(selectSampahAdmin.value);
+            const berat = parseFloat(document.getElementById('beratSampahAdmin').value);
+            const notif = document.getElementById('notifInputAdmin');
+
+            // Jika memilih akun terdaftar dari dropdown
+            if (akunPilihan !== "") {
+                const targetUser = databaseUser.find(u => u.username === akunPilihan);
+                if (targetUser) nama = targetUser.nama;
+            }
+
+            if (nama === "" || isNaN(berat) || berat <= 0) {
+                alert("Mohon isi nama warga/pilih akun, beserta berat sampah dengan benar!");
+                return;
+            }
+
+            const totalPoinDidapat = poinPerKg * berat;
+
+            // Jika akun terdaftar dipilih, tambahkan poin ke akun tersebut secara langsung
+            if (akunPilihan !== "") {
+                const idx = databaseUser.findIndex(u => u.username === akunPilihan);
+                databaseUser[idx].poin += totalPoinDidapat;
+            }
+
+            databaseRiwayat.push({
+                nama: nama + " (via Admin)",
+                aktivitas: `Pencatatan Pos (${teksSampahAdmin} - ${berat} Kg)`,
+                poin: `+${totalPoinDidapat}`,
+                waktu: dapatkanWaktuSekarang()
+            });
+
+            sinkronisasiMemori();
+            perbaruiTabelRiwayat();
+
+            notif.innerHTML = `<strong>Sukses Mencatat!</strong> Berhasil menambahkan data atas nama <strong>${nama}</strong> sebesar <strong>+${totalPoinDidapat} Poin</strong>.`;
+            notif.style.display = 'block';
+
+            document.getElementById('namaWarga').value = '';
+            document.getElementById('beratSampahAdmin').value = '';
+            document.getElementById('pilihAkunWarga').value = '';
+        }
+
+        function prosesLogout() {
+            userAktif = null;
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('loginPage').style.display = 'block';
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('notifInputAdmin').style.display = 'none';
+            document.getElementById('notifTukarWarga').style.display = 'none';
+            document.getElementById('hasilSimulasi').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
